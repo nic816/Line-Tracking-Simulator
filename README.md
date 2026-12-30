@@ -6,7 +6,9 @@ Why does a robot zigzag when it tries to follow a black line? Watch a SPIKE Prim
 
 ## Your first three runs
 
-1. Select **Start guide**. Predict what the robot will do, then press **Start**.
+The simulator opens in **free practice**. Press **Start** to drive immediately, or open **Guide** for a short lesson. Closing the guide without picking an example returns you to the same run.
+
+1. Open **Guide**, read the examples and choose **1 · Go straight**. Predict what will happen, then press **Start**.
 2. When the robot pauses, read the message above the track. Look at the green trail and the two sensor readings.
 3. Select **Next lesson**, then **Start**. After the third run, choose **Try it yourself**. Lower Kd by one and run again.
 
@@ -20,6 +22,8 @@ Each lesson starts on the oval with two sensors, 32% drive speed and an 8 mm off
 
 ## Explore on your own
 
+- **Dark mode** and **Light mode** switch the page and graph colours. The mat stays white. Your browser remembers your choice when local storage is available.
+- **Guide → Try a preset in free practice** changes Kp and Kd and resets the run while keeping your track, sensors and speed.
 - **Start** runs the current settings. **Pause** freezes the readings. **Reset** clears the trail and graph and returns to the starting offset.
 - **Free practice** lets you keep experimenting without lesson pauses. Adjusting a setting like Kp or moving the robot also leaves the guide.
 - **Drive speed** changes how fast the robot moves. **Playback** changes how fast you watch. Try 0.4× to catch a turn.
@@ -36,7 +40,7 @@ A lower reflection means darker ground. The blue marker is on the left and the o
 | Negative | The left side is darker. |
 | Zero | Both sides read the same. Check the trail because both sensors might be off the line. |
 
-The graph shows the last eight simulated seconds. Ask students to predict the next turn before pressing **Resume**. The teacher guide below the graph includes discussion questions.
+The graph shows the last eight simulated seconds. Ask students to predict the next turn before pressing **Resume**. The teacher section inside **Guide** includes discussion questions.
 
 ## From readings to code
 

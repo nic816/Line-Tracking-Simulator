@@ -173,7 +173,7 @@ function update() {
   $("play").textContent = sim.running ? "Ⅱ Pause" : sim.history.length ? "▶ Resume" : "▶ Start";
   $("status").textContent = sim.lost > .3 ? "Line lost · reset or retune" : Math.abs(sim.p + sim.d) > 240 ? "Turn limit reached" : sim.running ? "Running" : sim.history.length ? "Paused" : "Ready · press Start";
   if(finished)$("status").textContent="Lesson paused · "+(lesson===2?"Try it yourself":"Next lesson")+" above";
-  $("status").style.color = sim.lost > .3 ? "#b55930" : "#37795a";
+  $("status").style.color = sim.lost > .3 ? "var(--warning)" : "var(--good)";
 }
 
 function canvas(id) {
@@ -305,24 +305,51 @@ function draw() {
   drawChart();
 }
 
+function darkMode(){
+  return document.documentElement.dataset.theme==="dark";
+}
+function themeLabel(){
+  $("theme").textContent=darkMode() ? "☀ Light mode" : "☾ Dark mode";
+  document.querySelector('meta[name="theme-color"]').content=darkMode() ? "#101b20" : "#f3f5f1";
+}
+themeLabel();
+$("theme").onclick=()=>{
+  const theme=darkMode() ? "light" : "dark";
+  document.documentElement.dataset.theme=theme;
+  try { localStorage.setItem("lineLabTheme",theme); } catch {}
+  themeLabel();
+  drawChart();
+};
+$("openGuide").onclick=()=>{
+  $("guide").showModal();
+  $("guide").scrollTop=0;
+};
+$("closeGuide").onclick=()=>$("guide").close();
+$("guide").addEventListener("click",event=>{
+  if(event.target!==$("guide"))return;
+  const r=$("guide").getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$("guide").close();
+});
+
 function drawChart() {
+  const dark=darkMode();
   const {c: c, w: w, h: h} = canvas("chart"), pad = 28;
-  c.fillStyle = "white";
+  c.fillStyle = dark ? "#19292e" : "white";
   c.fillRect(0, 0, w, h);
   for (let e of [ -70, 0, 70 ]) {
     let y = h / 2 - e / 85 * (h / 2 - 12);
-    c.strokeStyle = e === 0 ? "#c8d4c4" : "#edf0e9";
+    c.strokeStyle = dark ? (e===0 ? "#839fa1" : "#354c52") : (e===0 ? "#c8d4c4" : "#edf0e9");
     c.setLineDash(e === 0 ? [ 3, 4 ] : []);
     c.beginPath();
     c.moveTo(pad, y);
     c.lineTo(w, y);
     c.stroke();
-    c.fillStyle = "#7a887c";
+    c.fillStyle = dark ? "#c4d5d6" : "#637367";
     c.font = "10px system-ui";
     c.fillText(e, 0, y + 4);
   }
   c.setLineDash([]);
-  c.strokeStyle = "#2c8963";
+  c.strokeStyle = dark ? "#72e2ae" : "#2c8963";
   c.lineWidth = 2;
   c.beginPath();
   let start = Math.max(0, sim.time - 8);
@@ -352,6 +379,7 @@ $("offset").oninput = reset;
 [ "kp", "kd", "speed" ].forEach(id => $(id).oninput = update);
 
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+  if($("guide").open)$("guide").close();
   explore();
   let p = {
     weak: [ .25, 0 ],
@@ -454,17 +482,13 @@ let lesson = -1, finished = false, kpSwings = null;
 
 function showGuide(){
   const item=lessons[lesson];
+  $("lessonBox").hidden=!item;
+  if(!item)return;
   const next=$("guideNext");
-  $("practice").hidden=!item;
-  next.hidden=!!item && !finished;
+  next.hidden=!finished;
+  $("practice").hidden=false;
   let text;
-  if(!item){
-    next.textContent="Start guide →";
-    text=sim.lost>.3 ? "Lost the line? Press Reset, try a lower drive speed, then press Start." :
-      sim.running ? "Free practice · Pause to compare the two sensor readings. A smaller number means darker ground." :
-      sim.history.length ? "Paused · Press Resume to keep going, or Reset to try again." :
-      "New here? Start the guide for three short experiments. For free practice, press Start below.";
-  } else if(!finished){
+  if(!finished){
     text=sim.running ? item.watch : sim.history.length ? "Paused · Press Resume to finish this experiment." :
       item.ask+" Press Start. The robot will pause for you.";
   } else {
@@ -510,17 +534,18 @@ function chooseLesson(index){
   makePath();
   document.querySelector('[data-preset="'+key+'"]').click();
   lesson=index;
+  $("lessonTitle").textContent=document.querySelectorAll("[data-lesson] b")[index].textContent;
   document.querySelector('[data-lesson="'+key+'"]').setAttribute("aria-pressed","true");
   showGuide();
 }
-document.querySelectorAll("[data-lesson]").forEach((b,i)=>b.onclick=()=>chooseLesson(i));
+document.querySelectorAll("[data-lesson]").forEach((b,i)=>b.onclick=()=>{chooseLesson(i);$("play").focus();});
 $("practice").onclick=()=>{explore();update();};
 $("guideNext").onclick=()=>{
   if(lesson===2){
     explore();
     reset();
     $("kd").focus();
-  }else chooseLesson(lesson+1);
+  }else {chooseLesson(lesson+1);$("play").focus();}
 };
 document.querySelectorAll("[data-adjust]").forEach(b=>b.onclick=()=>{
   const field=$(b.dataset.adjust);
@@ -535,7 +560,7 @@ $("arena").addEventListener("pointerdown",explore);
 function frame(now) {
   let elapsed = last ? Math.min((now - last) / 1e3, .1) : 0;
   last = now;
-  if (sim.running) {
+  if (sim.running && !$("guide").open) {
     accum += elapsed * Number($("rate").value);
     while (accum >= DT && sim.running) {
       tick();

@@ -6,23 +6,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142a29">
 <title>Line Tracking Simulator | SPIKE Prime Kp &amp; Kd</title>
-<link rel="stylesheet" href="./styles.css?v=guide1">
+<script>
+try {
+  if (localStorage.getItem("lineLabTheme") === "dark") document.documentElement.dataset.theme = "dark";
+} catch {}
+</script>
+<link rel="stylesheet" href="./styles.css?v=popup1">
 </head>
 <body>
 <header>
 <div>
 <div class="eyebrow">SPIKE PRIME / ROBOTICS CLASSROOM</div><h1>Follow the line<span style="color:#29865c">.</span></h1>
-</div><span class="badge" id="sensorbadge">2 colour sensors · Kp + Kd</span>
-</header>
-<main>
-<section class="lessonbox" aria-label="Guided experiment">
-<div class="steps"><strong>Learn in 3 steps</strong>
-<button data-lesson="none">1 · Go straight</button>
-<button data-lesson="oscillate">2 · Steer with Kp</button>
-<button data-lesson="tuned">3 · Add Kd</button>
+</div><div class="actions"><span class="badge" id="sensorbadge">2 colour sensors · Kp + Kd</span>
+<button id="openGuide" class="primary" aria-haspopup="dialog" aria-controls="guide">Guide</button>
+<button id="theme" type="button">☾ Dark mode</button>
 </div>
-<div class="guideRow"><p id="prompt" aria-live="polite"></p>
-<button class="primary" id="guideNext">Start guide →</button>
+</header>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="guideHead"><h2 id="guideTitle">How does a robot follow a line?</h2>
+<button id="closeGuide" autofocus>Close ×</button></div>
+<p>Two sensors look for the black line. A lower reading means darker ground. Try these examples to see how steering changes the robot’s path.</p>
+<p class="hint">Choose an example, then press Start. Each one resets the robot to the same oval and pauses to show what happened.</p>
+<div class="examples">
+<button data-lesson="none"><b>1 · Go straight</b><small>Kp 0 · Kd 0</small>
+<span>Steering is off. Watch the robot miss the bend and see why equal readings can fool it.</span></button>
+<button data-lesson="oscillate"><b>2 · Steer with Kp</b><small>Kp 4 · Kd 0</small>
+<span>The robot turns towards the darker side. Watch how turning too far makes it zigzag.</span></button>
+<button data-lesson="tuned"><b>3 · Add Kd</b><small>Kp 4 · Kd 11</small>
+<span>Kd reacts to changes in the readings. Compare the smoother trail with example 2.</span></button>
+</div>
+<details><summary>Try a preset in free practice</summary>
+<p class="hint">Keep your track, sensors and speed. A preset resets the run and changes Kp and Kd. Low Kp gives the robot a gentle turn.</p>
+<div class="presets">
+<button data-preset="weak">Low Kp</button>
+<button data-preset="oscillate">High Kp, no Kd</button>
+<button data-preset="tuned">Add damping</button>
+<button data-preset="none">No controller</button>
+</div></details>
+<details class="teacher"><summary>Teacher guide · Compare three runs</summary>
+<p>Ask for a prediction before each run. Each lesson resets to the same oval, two sensors, 8 mm offset and 32% drive speed. Choose a lesson and press Start. Each run pauses for discussion. Press Resume to continue in free practice.</p>
+<ol><li><strong>No controller.</strong> Where will the robot leave the line? Look at both white readings when the robot pauses. Why is the error zero?</li>
+<li><strong>Kp = 4, Kd = 0.</strong> Trace the zigzag with a finger. Which wheel speeds up when the robot turns right?</li>
+<li><strong>Kp = 4, Kd = 11.</strong> Compare the green trail and graph peaks. Did the swings shrink? What stayed the same?</li></ol>
+<p>A side switch counts when the error moves from above +5 to below −5 or the reverse. This ignores tiny changes near zero. Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
+</details>
+</dialog>
+<main>
+<section class="lessonbox" id="lessonBox" aria-label="Guided experiment" hidden>
+<div class="guideRow"><strong id="lessonTitle"></strong><p id="prompt" aria-live="polite"></p>
+<button class="primary" id="guideNext">Next lesson →</button>
 <button id="practice" hidden>Free practice</button></div>
 </section>
 <div class="layout">
@@ -109,12 +141,7 @@
 </label>
 <input id="offset" type="range" min="-30" max="30" step="1" value="8">
 </div>
-<div class="presets">
-<button data-preset="weak">Low Kp</button>
-<button data-preset="oscillate">High Kp, no Kd</button>
-<button data-preset="tuned">Add damping</button>
-<button data-preset="none">No controller</button>
-</div><p class="hint wide">Changing a setting or moving the robot switches you to free practice. Pick a lesson to return.</p>
+
 <div class="divider">
 </div>
 <details><summary>How does the maths work?</summary><div class="formula">Error = left sensor − right sensor
@@ -144,13 +171,7 @@ correction = P + D
 previous_error = error</pre>
 <p>Here P is 40 and D is 22. Together they tell the robot to turn right at 62°/s. What happens if you set Kd to 0?</p>
 <p class="hint">This is the steering calculation. A robot program also needs sensor and motor setup, a loop and a drive command. Set the first previous error to the first reading’s left minus right.</p></details>
-<details class="card teacher"><summary>Teacher guide · Compare three runs</summary>
-<p>Ask for a prediction before each run. Each lesson resets to the same oval, two sensors, 8 mm offset and 32% drive speed. Choose a lesson and press Start. Each run pauses for discussion. Press Resume to continue in free practice.</p>
-<ol><li><strong>No controller.</strong> Where will the robot leave the line? Look at both white readings when the robot pauses. Why is the error zero?</li>
-<li><strong>Kp = 4, Kd = 0.</strong> Trace the zigzag with a finger. Which wheel speeds up when the robot turns right?</li>
-<li><strong>Kp = 4, Kd = 11.</strong> Compare the green trail and graph peaks. Did the swings shrink? What stayed the same?</li></ol>
-<p>A side switch counts when the error moves from above +5 to below −5 or the reverse. This ignores tiny changes near zero. Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
-</details>
+
 <section class="notice" aria-label="Simulation limits"><strong>Before you try a real robot</strong>
 <p>This classroom simulator does not control your robot. The coloured dots show where it reads the mat. Extra sensors are virtual. Real light, sensor spacing and wheel grip can change how your robot turns.</p>
 <p>Use these settings as examples. Check the readings on your own black line and white mat, start slowly and tune one setting at a time. Here, 100% drive speed means 500 mm/s.</p></section>
@@ -159,6 +180,6 @@ previous_error = error</pre>
 <script src="./vendor/three.min.js"></script>
 <script src="./technic-l.js?v=red1"></script>
 <script src="./table.js?v=technic1"></script>
-<script src="./simulator.js?v=guide1">
+<script src="./simulator.js?v=popup1">
 </script>
 </body></html>

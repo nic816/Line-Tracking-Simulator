@@ -466,10 +466,10 @@ main {padding-top:16px}
   border-radius:16px;
   margin-bottom:16px;
 }
-.steps,.stepper {display:flex;align-items:center;gap:8px}
-.steps {flex-wrap:wrap}
-.steps strong {margin-right:10px}
-.steps button[aria-pressed=true] {background:#173e35;color:white}
+.stepper {display:flex;align-items:center;gap:8px}
+
+
+
 .lessonbox p {margin:10px 0 0;line-height:1.4}
 .stepper input {min-width:0;text-align:center}
 .stepper button {font-size:22px;width:46px;flex-shrink:0;padding:6px}
@@ -491,9 +491,9 @@ input[type=range] {min-height:24px}
 @media(max-width:720px){
   header {padding:12px}
   .lessonbox {padding:12px}
-  .steps {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-  .steps strong {grid-column:1/-1}
-  .steps button {font-size:13px;padding:6px;min-height:50px}
+
+
+
   .lessonbox p,#steering {font-size:14px}
   .smallselect {flex-wrap:wrap;gap:6px}
   .smallselect select {padding:6px;font-size:13px}
@@ -523,7 +523,7 @@ input[type=range] {min-height:24px}
  .zoom button {font-size:12px;padding:4px 10px}
 }
 
-.guideRow {display:flex;align-items:center;gap:12px;margin-top:12px}
+.guideRow {display:flex;align-items:center;gap:12px}
 .guideRow p {margin:0;flex:1}
 .guideRow button {flex-shrink:0}
 .notice {border-left:4px solid #29865c;background:#e8f1ec;padding:16px 20px;margin:20px 0;line-height:1.5}
@@ -535,4 +535,59 @@ footer.foot {font-size:13px;color:#465d50}
   .guideRow p {flex-basis:100%}
   .guideRow button {flex:1}
   .notice {padding:12px}
+}
+:root {--good:#37795a;--warning:#a74b25;--panel:#fff;--border:#d4dfd6;--soft:#f2f7f3;--accent:#176546}
+.actions,.guideHead {display:flex;gap:10px;align-items:center}
+#theme {min-width:120px}
+body:has(dialog[open]) {overflow:hidden}
+dialog {
+  width:min(560px,94vw);max-height:90dvh;overflow:auto;
+  padding:22px;color:inherit;background:var(--panel);border:1px solid var(--border);
+  border-radius:20px;box-shadow:0 22px 80px #07192038;overscroll-behavior:contain
+}
+dialog::backdrop {background:#071920a8}
+.guideHead {justify-content:space-between;position:sticky;top:-22px;background:var(--panel);padding:8px 0;margin-top:-8px}
+.guideHead h2 {margin:0;font-size:20px}
+.guideHead button {flex-shrink:0}
+dialog p {margin:8px 0 12px}
+.examples {display:grid;gap:9px;margin-top:14px}
+.examples button {
+  display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;
+  padding:14px;gap:6px;background:var(--soft);border-color:var(--border)
+}
+.examples b {font-size:16px;color:var(--accent)}
+.examples small {font-weight:650;font-size:13px}
+.examples span {grid-column:1/-1;line-height:1.45}
+.examples button:hover,.examples button[aria-pressed=true] {border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+dialog details {border-top:1px solid var(--border);padding-top:14px;margin:15px 0 0}
+dialog summary {line-height:1.5}
+dialog .teacher {font-size:14px}
+:root[data-theme=dark] {
+  color-scheme:dark;color:#e6f3f0;background:#101b20;
+  --panel:#19292e;--border:#3e555a;--soft:#22363b;--accent:#89e4bb;
+  --good:#8ee8b4;--warning:#ffb287
+}
+[data-theme=dark] :is(header,.card,.badge,.divider,footer.foot) {border-color:var(--border)!important}
+[data-theme=dark] :is(header,.card) {background:var(--panel)}
+[data-theme=dark] :is(.eyebrow,.legend,.hint,.metric span,footer.foot) {color:#bfd1d0}
+[data-theme=dark] :is(button,select,input[type=number],.views button,.zoom button) {background:var(--soft);border-color:var(--border);color:#edf8f6}
+[data-theme=dark] button:hover {background:#345058}
+[data-theme=dark] :is(button.primary,.views button[aria-pressed=true]) {background:#89e4bb;color:#0d3126;border-color:#89e4bb}
+[data-theme=dark] :is(.metric,.lessonbox,.notice) {background:var(--soft);border-color:#467766}
+[data-theme=dark] .bar {background:#3e555a}
+[data-theme=dark] :is(#steering,output) {color:var(--accent)}
+[data-theme=dark] input[type=range] {accent-color:var(--accent)}
+[data-theme=dark] .examples button:hover {border-color:var(--accent)}
+@media(max-width:720px){
+  header {flex-wrap:wrap;gap:6px}
+  .actions {gap:6px}
+  .actions button {min-height:38px;padding:7px 12px}
+  dialog {padding:14px}
+  .guideHead {top:-14px}
+  .guideHead h2 {font-size:17px}
+  .examples button {padding:11px}
+  .guideRow strong {flex-basis:100%}
+}
+@media(max-width:385px){
+  .examples button {grid-template-columns:1fr}
 }
