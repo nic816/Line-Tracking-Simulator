@@ -6,6 +6,10 @@ function createTable(el) {
   const materials = new Map(); const scene = new T.Scene(), camera = new T.PerspectiveCamera(36,1,1,6000);
   const bot = new T.Group();
   scene.add(bot);
+  const overhead=new T.OrthographicCamera(-1,1,1,-1,1,2000);
+  overhead.up.set(0,0,-1);
+  const centre=new T.Vector2();
+  let topView=false, panned=false;
   scene.background = new T.Color(0x263d42);
   scene.add(new T.HemisphereLight(0xfffcf6,0xb3c6d6,1.85));
   const key = new T.DirectionalLight(0xfff5df,2.15);
@@ -97,7 +101,7 @@ function createTable(el) {
     c.strokeStyle="#17191d"; c.lineWidth=22;
     c.beginPath(); path.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));
     c.closePath();c.stroke();
-    c.save();c.rotate(Math.PI);
+    c.save();if(!topView)c.rotate(Math.PI);
     c.fillStyle="#50716a";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("S P I K E    /    L I N E    L A B",0,270);c.restore();
     mat.map.needsUpdate=true;
@@ -151,6 +155,10 @@ function createTable(el) {
   for(const z of [-56,56])plane(bot,shadow,0,.65,z,55,24);
   const bank=new T.Group();
   bot.add(bank);
+  // These markers sit above the chassis, directly over the simulated readings.
+  const pins=new T.Group();
+  bot.add(pins);
+  const pinMaterials=[0xffffff,0x147d9b,0xe56a18].map(color=>new T.MeshBasicMaterial({color}));
   let count=0;
   function mount(){
     const offsets=sensorOffsets();
@@ -158,11 +166,16 @@ function createTable(el) {
     count=offsets.length;
     bank.traverse(o=>o.geometry?.dispose());
     bank.clear();
+    pins.children.forEach(pin=>pin.geometry.dispose());
+    pins.clear();
     // Mark the simulated reading locations independently of the fixed housings.
     if(count>2)box(bank,ink,32,14,0,8,2,Math.max(36,count*15),1);
     offsets.forEach((off,i)=>{
       const color=i<count/2?0x198ca9:0xf47620;
       disc(bank,color,32,1,-off,4,1);
+      const ring=disc(pins,pinMaterials[0],32,59,-off,6.4,.5);
+      const pin=disc(pins,pinMaterials[i<count/2?1:2],32,60,-off,4.8,.5);
+      ring.castShadow=pin.castShadow=false;
       if(count>2){
         const marker=disc(bank,color,32,16,-off,3.6,1.5);
         marker.castShadow=false;
@@ -192,6 +205,19 @@ function createTable(el) {
       renderer.setSize(w,h,false);
       size=w+"x"+h;
     }
+    if(topView){
+      // Fit the whole table without perspective distortion at any screen size.
+      const unit=Math.max(842/w,624/h)/zoom;
+      const x=w*unit/2,z=h*unit/2;
+      centre.x=clamp(centre.x,-Math.max(0,421-x),Math.max(0,421-x));
+      centre.y=clamp(centre.y,-Math.max(0,312-z),Math.max(0,312-z));
+      Object.assign(overhead,{left:-x,right:x,top:z,bottom:-z});
+      overhead.position.set(centre.x,800,centre.y);
+      overhead.lookAt(centre.x,0,centre.y);
+      overhead.updateProjectionMatrix();
+      renderer.render(scene,overhead);
+      return;
+    }
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
     const dist=(follow?265:Math.max(1210,1810/camera.aspect))/zoom;
@@ -202,7 +228,7 @@ function createTable(el) {
   }
   function ground(e) {
     const r=el.getBoundingClientRect(),ray=new T.Raycaster();
-    ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
+    ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},topView?overhead:camera);
     return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
   }
   let gesture=null;
@@ -211,7 +237,7 @@ function createTable(el) {
     const p=ground(e);
     if(!p)return;
     el.setPointerCapture(e.pointerId);
-    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,move:!follow&&Math.hypot(p.x-sim.x,p.z-sim.y)<68,
+    gesture={centre:centre.clone(),id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,move:!follow&&Math.hypot(p.x-sim.x,p.z-sim.y)<68,
       dx:sim.x-p.x,dz:sim.y-p.z};
   };
   el.onpointermove=e=>{
@@ -223,6 +249,11 @@ function createTable(el) {
     if(g.move) {
       const p=ground(e);
       if(p){explore();relocate(clamp(p.x+g.dx,-364,364),clamp(p.z+g.dz,-258,258));}
+    } else if(topView){
+      const unit=2*overhead.right/el.clientWidth;
+      panned=zoom>1;
+      centre.set(g.centre.x-dx*unit,g.centre.y-dy*unit);
+      render();
     } else {
       yaw=g.yaw+dx*.009;pitch=clamp(g.pitch+dy*.008,.18,1.55);render();
     }
@@ -236,10 +267,21 @@ function createTable(el) {
     gesture=null;
   };
   el.onlostpointercapture=el.onpointercancel=()=>gesture=null;
-  function magnify(factor){zoom=clamp(zoom*factor,.6,3);render();}
+  function magnify(factor){
+    if(topView && !panned)centre.set(sim.x,sim.y);
+    zoom=clamp(zoom*factor,topView?1:.6,3);
+    if(zoom===1)panned=false;
+    render();
+  }
   $("near").onclick=()=>magnify(1.2);
   $("far").onclick=()=>magnify(1/1.2);
-  $("home").onclick=()=>{yaw=follow ? .95:.25;pitch=follow ? .52:.96;zoom=1;render();};
+  $("home").onclick=()=>{panned=false;yaw=follow ? .95:.25;pitch=follow ? .52:.96;zoom=1;render();};
   return {render, advance(){spin[0]+=sim.vl*DT/radius;spin[1]+=sim.vr*DT/radius;},
-    mode(close){follow=close;$("home").onclick();}};
+    mode(mode){
+      follow=mode==="follow";
+      if(topView!==(mode==="flat"))lastPath=null;
+      topView=mode==="flat";
+      pins.visible=topView;
+      $("home").onclick();
+    }};
 }

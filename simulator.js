@@ -253,18 +253,18 @@ function drawBase(c) {
 let table=null;
 function selectView(mode) {
   const flat=mode==="flat";
-  $("stage").hidden=flat;
-  $("arena").hidden=!flat;
+  $("stage").hidden=!table;
+  $("arena").hidden=!!table;
   document.querySelectorAll("[data-view]").forEach(b=>{
     b.setAttribute("aria-pressed",b.dataset.view===mode);
     b.disabled=!table && b.dataset.view!=="flat";
   });
   $("cameraHint").textContent=!table ? "3D needs WebGL. Top view is ready." : flat ?
-    "Drag the robot or tap the track to place it." : mode==="follow" ?
+    "Drag the robot or tap the mat to place it. Zoom in, then drag the mat to pan." : mode==="follow" ?
     "Drag to orbit around the robot. Use 3D table to move it." :
     "Drag the table to look around. Drag the robot or tap the mat to place it.";
-  if(flat) draw();
-  else {table.mode(mode==="follow");drawChart();}
+  if(!table) draw();
+  else {table.mode(mode);drawChart();}
 }
 
 function draw() {

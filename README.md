@@ -27,7 +27,7 @@ Each lesson starts on the oval with two sensors, 32% drive speed and an 8 mm off
 - **Start** runs the current settings. **Pause** freezes the readings. **Reset** clears the trail and graph and returns to the starting offset.
 - **Free practice** lets you keep experimenting without lesson pauses. Adjusting a setting like Kp or moving the robot also leaves the guide.
 - **Drive speed** changes how fast the robot moves. **Playback** changes how fast you watch. Try 0.4× to catch a turn.
-- **3D table** lets you drag the robot or tap the mat to place it. Drag the mat to rotate the camera. **Follow robot** gives a close-up. **Top view** makes the sensor positions easy to see.
+- **3D table** lets you drag the robot or tap the mat to place it. Drag the mat to rotate the camera. **Follow robot** gives a close-up. **Top view** looks straight down on the same 3D robot. The coloured circles mark the sensor readings. Zoom in and drag the mat to pan, or use **Reset view** to see the full track.
 - Try the winding loop or square. If you lose the line, reset and reduce drive speed before changing the gains.
 
 ## Read the sensors
@@ -64,12 +64,12 @@ The simulator repeats this calculation every 20 ms and limits the turn to ±240�
 
 ## Run locally or contribute
 
-Open `index.html` directly, or press F5 in VS Code with Edge or Chrome. No build step or backend is required. If the 3D view is unavailable, the simulator uses Top view.
+Open `index.html` directly, or press F5 in VS Code with Edge or Chrome. No build step or backend is required. If the 3D view is unavailable, Top view falls back to a simplified 2D diagram.
 
 | File | Purpose |
 | --- | --- |
 | `index.html` and `styles.css` | Page, lesson controls and layout |
-| `simulator.js` | Guided runs, controller, motion, sensors, graph and top view |
+| `simulator.js` | Guided runs, controller, motion, sensors, graph and 2D fallback |
 | `table.js` and `technic-l.js` | 3D rendering and compressed robot model |
 
 Before publishing, test the guide, manual practice, camera switching and all 12 track and sensor combinations. GitHub Pages publishes from the root of `main`.
