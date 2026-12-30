@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142a29">
+<title>Kp &amp; Kd | SPIKE Prime Line Lab</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+<div>
+<div class="eyebrow">SPIKE PRIME / ROBOTICS CLASSROOM</div><h1>Follow the line<span style="color:#29865c">.</span></h1>
+</div><span class="badge" id="sensorbadge">2 colour sensors · Kp + Kd</span>
+</header>
+<main>
+<section class="lessonbox" aria-label="Guided experiment">
+<div class="steps"><strong>Try a lesson</strong>
+<button data-lesson="none">1 · Go straight</button>
+<button data-lesson="oscillate">2 · Steer with Kp</button>
+<button data-lesson="tuned">3 · Add Kd</button>
+</div>
+<p id="prompt" aria-live="polite">Press Start to explore, or choose lesson 1. Can the robot stay on the black line all by itself?</p>
+</section>
+<div class="layout">
+<section class="card">
+<div class="toolbar">
+<div class="buttons">
+<button class="primary" id="play">▶ Start</button>
+<button id="reset">↺ Reset</button>
+</div>
+<div class="smallselect">
+<label for="track">Track</label>
+<select id="track">
+<option value="oval">Oval</option>
+<option value="bends">Winding loop</option>
+<option value="square">Square</option>
+</select>
+<select id="rate" aria-label="Playback speed">
+<option value="1">1× playback</option>
+<option value="0.4">0.4× slow</option>
+<option value="2">2× playback</option>
+</select>
+</div>
+</div>
+<canvas id="arena" aria-label="Top view of robot with left and right sensors following a black line">
+</canvas>
+<div class="legend"><span><i class="dot" style="background:#348da1"></i>Left sensor</span><span><i class="dot" style="background:#d07b40"></i>Right sensor</span><span><i class="dot" style="background:#6fae88"></i>Robot trail</span><span class="status" id="status" role="status">Ready · press Start</span>
+</div>
+<div id="steering">Move the robot to see which sensor is closer to black.</div>
+<div class="metricrow">
+<div class="metric"><span>Error (left − right)</span><b id="error">0.0</b>
+</div>
+<div class="metric"><span>P · Steer °/s</span><b id="p">0.0</b>
+</div>
+<div class="metric"><span>D · Adjust °/s</span><b id="d">0.0</b>
+</div>
+<div class="metric"><span>Turn °/s</span><b id="turn">0.0</b>
+</div>
+</div>
+<div class="readings">
+<div class="sensor"><span id="leftlabel">LEFT SENSOR reflection</span><b id="left">0%</b>
+<div class="bar"><i id="leftbar"></i>
+</div>
+</div>
+<div class="sensor"><span id="rightlabel">RIGHT SENSOR reflection</span><b id="right">0%</b>
+<div class="bar"><i id="rightbar"></i>
+</div>
+</div>
+</div>
+<div class="turns"><span id="wheels">Left wheel: 0% · Right wheel: 0%</span><span id="time">0.00 s</span>
+</div>
+</section>
+<aside class="card controls"><h2>Tune your robot</h2>
+<div class="sensorcontrol">
+<label for="sensorcount">Sensors</label>
+<select id="sensorcount" style="width:100%">
+<option value="2">2 sensors</option>
+<option value="4">4 sensors</option>
+<option value="6">6 sensors</option>
+<option value="8">8 sensors</option>
+</select><p class="hint" id="bankhint" hidden>Left / right = average of sensors on each side.</p>
+</div>
+<div>
+<label for="kp">Kp · Steering strength</label>
+<div class="stepper"><button data-adjust="kp" data-by="-1" aria-label="Decrease kp">−</button><input id="kp" type="number" min="0" max="1000" step="0.05" value="4" inputmode="decimal"><button data-adjust="kp" data-by="1" aria-label="Increase kp">+</button></div><p class="hint">Higher Kp makes stronger turns. Too much can make the robot zigzag.</p>
+</div>
+<div>
+<label for="kd">Kd · Damping</label>
+<div class="stepper"><button data-adjust="kd" data-by="-1" aria-label="Decrease kd">−</button><input id="kd" type="number" min="0" max="1000" step="0.1" value="11" inputmode="decimal"><button data-adjust="kd" data-by="1" aria-label="Increase kd">+</button></div><p class="hint">Kd reacts to changes in error. It can help calm a zigzag.</p>
+</div>
+<div>
+<label for="speed">Drive speed <output id="speedout">32%</output>
+</label>
+<input id="speed" type="range" min="0" max="100" step="1" value="32">
+</div>
+<div>
+<label for="offset">Start off-centre <output id="offsetout">8 mm</output>
+</label>
+<input id="offset" type="range" min="-30" max="30" step="1" value="8">
+</div>
+<div class="presets">
+<button data-preset="weak">Low Kp</button>
+<button data-preset="oscillate">High Kp, no Kd</button>
+<button data-preset="tuned">Add damping</button>
+<button data-preset="none">No controller</button>
+</div><p class="hint wide">Click to place the robot. Drag to move it. Press Start to run.</p>
+<div class="divider">
+</div>
+<details><summary>How does the maths work?</summary><div class="formula">Error = left sensor − right sensor
+
+P = Proportional = Kp × Error
+D = Derivative = Kd × (Error − Previous Error)
+
+Correction = Proportional + Derivative</div><p class="hint">Every 20 ms the robot checks again. The turn is limited to ±240°/s. With more than two sensors, each side uses its average.</p></details>
+</aside>
+</div>
+<div class="bottom">
+<section class="card">
+<div class="toolbar"><h2 style="margin:0">Watch the error</h2><span class="hint">Last 8 seconds · zero is balanced</span>
+</div>
+<canvas id="chart" aria-label="Graph of left minus right sensor reflection over time">
+</canvas>
+<p class="hint">Above zero means the right side sees darker ground. Below zero means the left side does. A flat zero can also mean both sides see white.</p>
+</section>
+</div>
+<details class="card teacher"><summary>Teacher guide · Compare three runs</summary>
+<p>Ask for a prediction before each run. Each lesson resets to the same oval, two sensors, 8 mm offset and 32% drive speed. Press Start after choosing a lesson.</p>
+<ol><li><strong>No controller.</strong> Where will the robot leave the line? Pause when both sensors see white. Why is the error zero?</li>
+<li><strong>Kp = 4, Kd = 0.</strong> Trace the zigzag with a finger. Which wheel speeds up when the robot turns right?</li>
+<li><strong>Kp = 4, Kd = 11.</strong> Compare the green trail and graph peaks. Did the swings shrink? What stayed the same?</li></ol>
+<p>Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
+</details><p class="foot">Teaching simulation · 100% speed = 500 mm/s · Reset restarts the run.</p><footer class="foot" style="border-top:1px solid #dce3db;padding-top:14px;line-height:1.7">Created by <strong>Nicholas</strong> with development assistance from <strong>ChatGPT (OpenAI)</strong>. AI assisted with the simulator’s design and code. For educational use. Robot illustration adapted from LauXiao’s WRO 2026 SPIKE medium motor base with two SPIKE colour sensors.</footer>
+</main>
+<script src="./simulator.js">
+</script>
+</body></html>

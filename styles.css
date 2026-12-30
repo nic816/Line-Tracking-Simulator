@@ -1,0 +1,509 @@
+:root {
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  color:#173331;
+  background:#f3f5f1;
+  font-synthesis:none
+}
+
+* {
+  box-sizing:border-box
+}
+
+body {
+  margin:0
+}
+
+header {
+  padding:24px 32px;
+  border-bottom:1px solid #dce3db;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fff
+}
+
+h1 {
+  font-size:25px;
+  letter-spacing:-1px;
+  margin:4px 0
+}
+
+h2 {
+  font-size:17px;
+  margin:0 0 17px
+}
+
+p {
+  line-height:1.5
+}
+
+.eyebrow {
+  font-size:11px;
+  letter-spacing:2px;
+  font-weight:750;
+  color:#62736b
+}
+
+.badge {
+  border:1px solid #d7e1d8;
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px
+}
+
+main {
+  max-width:1500px;
+  margin:auto;
+  padding:24px 32px
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:22px
+}
+
+.card {
+  background:white;
+  border:1px solid #dce3db;
+  border-radius:16px;
+  padding:22px
+}
+
+.toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:15px
+}
+
+.buttons {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+button,select {
+  font:inherit;
+  font-size:13px;
+  border:1px solid #d4dfd6;
+  border-radius:8px;
+  padding:10px 13px;
+  background:#fff;
+  color:#173331;
+  cursor:pointer
+}
+
+button:hover {
+  background:#edf4ec
+}
+
+button.primary {
+  background:#173e35;
+  color:white;
+  border-color:#173e35
+}
+
+button:disabled {
+  opacity:.4;
+  cursor:default
+}
+
+button:focus-visible,select:focus-visible,input:focus-visible {
+  outline:3px solid #f2b818;
+  outline-offset:3px
+}
+
+#arena {
+  width:100%;
+  aspect-ratio:1.63;
+  display:block;
+  background:#fff;
+  border:1px solid #e2e8dc;
+  border-radius:12px;
+  touch-action:none;
+  cursor:grab
+}
+
+.legend {
+  display:flex;
+  gap:18px;
+  font-size:12px;
+  color:#5d7067;
+  flex-wrap:wrap;
+  margin-top:14px
+}
+
+.dot {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  margin-right:5px
+}
+
+.status {
+  font-size:12px;
+  font-weight:650
+}
+
+.metricrow {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:16px
+}
+
+.metric {
+  background:#f3f6f0;
+  border-radius:10px;
+  padding:12px
+}
+
+.metric span {
+  font-size:11px;
+  color:#62736b;
+  display:block
+}
+
+.metric b {
+  font-size:21px;
+  display:block;
+  margin-top:4px;
+  font-variant-numeric:tabular-nums
+}
+
+.controls label {
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  font-weight:650;
+  margin:22px 0 10px
+}
+
+.controls output {
+  font-variant-numeric:tabular-nums;
+  color:#226e52
+}
+
+input[type=range] {
+  width:100%;
+  accent-color:#237b59;
+  cursor:pointer
+}
+
+.hint {
+  font-size:12px;
+  color:#64756b;
+  margin:7px 0 0
+}
+
+.presets {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:15px 0
+}
+
+ .presets button {
+  font-size:12px;
+  padding:9px 5px
+}
+
+.divider {
+  border-top:1px solid #e2e8df;
+  margin:22px 0
+}
+
+.formula {
+  background:#15392f;
+  color:#dcecd7;
+  border-radius:10px;
+  padding:14px;
+  font:12px/1.9 ui-monospace,monospace;
+  white-space:pre-wrap
+}
+
+.readings {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:15px
+}
+
+.sensor {
+  font-size:12px
+}
+
+.sensor b {
+  font-size:22px;
+  display:block;
+  margin:4px 0
+}
+
+.bar {
+  height:5px;
+  background:#e7ece3;
+  border-radius:4px;
+  overflow:hidden
+}
+
+.bar i {
+  display:block;
+  height:100%;
+  width:0;
+  background:#348da1
+}
+
+ .sensor:last-child .bar i {
+  background:#d07b40
+}
+
+.bottom {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:22px;
+  margin-top:22px
+}
+
+#chart {
+  width:100%;
+  height:140px;
+  display:block
+}
+
+.lesson {
+  font-size:13px;
+  line-height:1.65;
+  color:#52675a
+}
+
+.lesson strong {
+  color:#173331
+}
+
+.foot {
+  font-size:11px;
+  color:#6d7b70;
+  margin:18px 0 0
+}
+
+details {
+  font-size:12px;
+  margin-top:16px
+}
+
+summary {
+  cursor:pointer;
+  font-weight:650
+}
+
+ .turns {
+  display:flex;
+  gap:20px;
+  justify-content:space-between;
+  font-size:12px;
+  margin-top:10px;
+  font-variant-numeric:tabular-nums
+}
+
+ .smallselect {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font-size:12px
+}
+
+.wide {
+  width:100%;
+  margin-top:10px
+}
+
+
+@media(max-width:950px) {
+  .layout,.bottom {
+  grid-template-columns:1fr 280px
+}
+
+main {
+  padding:20px
+}
+
+header {
+  padding:20px
+}
+
+.metricrow {
+  grid-template-columns:1fr 1fr
+}
+
+
+}
+
+@media(max-width:720px) {
+  .layout,.bottom {
+  grid-template-columns:1fr
+}
+
+header {
+  padding:18px
+}
+
+.badge {
+  display:none
+}
+
+main {
+  padding:12px
+}
+
+.card {
+  padding:16px
+}
+
+.metricrow {
+  grid-template-columns:repeat(4,1fr);
+  gap:5px
+}
+
+.metric {
+  padding:8px
+}
+
+.metric b {
+  font-size:16px
+}
+
+h1 {
+  font-size:23px
+}
+
+.controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  column-gap:20px
+}
+
+.controls h2,.controls .presets,.controls .divider,.controls .formula,.controls details,.controls .wide {
+  grid-column:1/-1
+}
+
+.controls label {
+  margin-top:15px
+}
+
+.bottom {
+  margin-top:12px;
+  gap:12px
+}
+
+.layout {
+  gap:12px
+}
+
+.toolbar {
+  gap:8px
+}
+
+button,select {
+  padding:10px
+}
+
+#arena {
+  aspect-ratio:1.3
+}
+
+
+}
+
+
+input[type=number] {
+  width:100%;
+  padding:12px;
+  border:1px solid #cddbd0;
+  border-radius:8px;
+  font:600 20px ui-monospace,monospace;
+  color:#173e35;
+  background:#f8faf6
+}
+
+.formula {
+  font-size:13px;
+  line-height:1.7;
+  overflow-wrap:anywhere
+}
+
+.bottom {
+  grid-template-columns:1fr
+}
+
+.controls label {
+  margin-top:16px
+}
+
+.formula {
+  background:#142b28;
+  color:#f5fff9;
+  border:1px solid #142b28;
+  font-weight:600;
+  padding:18px;
+  line-height:1.85
+}
+
+.sensorcontrol {
+  grid-column:1/-1
+}
+
+/* Classroom activities and touch controls */
+header {padding:16px 32px}
+main {padding-top:16px}
+.lessonbox {
+  border:1px solid #bfdaca;
+  background:#e3f3e8;
+  padding:14px 20px;
+  border-radius:16px;
+  margin-bottom:16px;
+}
+.steps,.stepper {display:flex;align-items:center;gap:8px}
+.steps {flex-wrap:wrap}
+.steps strong {margin-right:10px}
+.steps button[aria-pressed=true] {background:#173e35;color:white}
+.lessonbox p {margin:10px 0 0;line-height:1.4}
+.stepper input {min-width:0;text-align:center}
+.stepper button {font-size:22px;width:46px;flex-shrink:0;padding:6px}
+button,select {min-height:42px;font-size:14px}
+.hint,.legend,.turns,.metric span,.controls label,.sensor,details {font-size:14px}
+.hint {line-height:1.45;color:#485e52}
+#steering {font-weight:650;margin:14px 0;color:#175c44;line-height:1.4}
+#arena {max-height:58vh}
+.teacher {margin-top:18px;font-size:16px;line-height:1.55}
+.teacher li {margin:8px 0}
+.formula {margin-top:12px}
+input[type=range] {min-height:24px}
+@media(max-width:1050px){
+  main {padding:12px}
+  .layout {gap:12px}
+  .card {padding:15px;min-width:0}
+  .metricrow {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  header {padding:12px}
+  .lessonbox {padding:12px}
+  .steps {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .steps strong {grid-column:1/-1}
+  .steps button {font-size:13px;padding:6px;min-height:50px}
+  .lessonbox p,#steering {font-size:14px}
+  .smallselect {flex-wrap:wrap;gap:6px}
+  .smallselect select {padding:6px;font-size:13px}
+  .controls {display:block}
+  .toolbar,.legend {gap:8px}
+  .legend,.metric span,.turns,.sensor {font-size:12px}
+  .turns {flex-wrap:wrap}
+  #arena {max-height:none}
+  .card {padding:10px}
+  .formula {font-size:12px;padding:10px}
+  h1 {font-size:22px}
+  .eyebrow {font-size:10px}
+}
