@@ -1,6 +1,8 @@
-# KP-KD Simulator
+# Line Tracking Simulator
 
-[Open the classroom simulator](https://nic816.github.io/KP-KD-Simulator/)
+[Open the classroom simulator](https://nic816.github.io/Line-Tracking-Simulator/)
+
+Learn to program a line-following robot by testing steering strength (Kp) and damping (Kd) one at a time.
 
 Open index.html directly or use F5 in VS Code with Edge or Chrome. No build or backend is required.
 
