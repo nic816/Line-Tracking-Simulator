@@ -43,9 +43,16 @@
 </select>
 </div>
 </div>
+<div class="views" aria-label="Camera views">
+<button data-view="table">3D table</button><button data-view="follow">Follow robot</button><button data-view="flat">Top view</button>
+</div>
+<div id="stage" hidden>
+<canvas id="world" aria-label="3D SPIKE robot and line tracking table"></canvas>
+<div class="zoom"><button id="far" aria-label="Zoom out">−</button><button id="home">Reset view</button><button id="near" aria-label="Zoom in">+</button></div>
+</div>
 <canvas id="arena" aria-label="Top view of robot with left and right sensors following a black line">
 </canvas>
-<div class="legend"><span><i class="dot" style="background:#348da1"></i>Left sensor</span><span><i class="dot" style="background:#d07b40"></i>Right sensor</span><span><i class="dot" style="background:#6fae88"></i>Robot trail</span><span class="status" id="status" role="status">Ready · press Start</span>
+<p id="cameraHint" class="hint"></p><div class="legend"><span><i class="dot" style="background:#348da1"></i>Left sensor</span><span><i class="dot" style="background:#d07b40"></i>Right sensor</span><span><i class="dot" style="background:#6fae88"></i>Robot trail</span><span class="status" id="status" role="status">Ready · press Start</span>
 </div>
 <div id="steering">Move the robot to see which sensor is closer to black.</div>
 <div class="metricrow">
@@ -132,6 +139,8 @@ Correction = Proportional + Derivative</div><p class="hint">Every 20 ms the robo
 <p>Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
 </details><p class="foot">Teaching simulation · 100% speed = 500 mm/s · Reset restarts the run.</p><footer class="foot" style="border-top:1px solid #dce3db;padding-top:14px;line-height:1.7">Created by <strong>Nicholas</strong> with development assistance from <strong>ChatGPT (OpenAI)</strong>. AI assisted with the simulator’s design and code. For educational use. Robot illustration adapted from LauXiao’s WRO 2026 SPIKE medium motor base with two SPIKE colour sensors.</footer>
 </main>
+<script src="./vendor/three.min.js"></script>
+<script src="./table.js"></script>
 <script src="./simulator.js">
 </script>
 </body></html>

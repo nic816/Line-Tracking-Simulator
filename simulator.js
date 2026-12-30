@@ -134,6 +134,7 @@ function tick() {
   sim.x += Math.cos(sim.angle) * v * DT;
   sim.y += Math.sin(sim.angle) * v * DT;
   sim.angle += omega * DT / 2;
+  table?.advance();
   sim.time += DT;
   sim.trail.push({
     x: sim.x,
@@ -246,7 +247,29 @@ function drawBase(c) {
   });
 }
 
+let table=null;
+function selectView(mode) {
+  const flat=mode==="flat";
+  $("stage").hidden=flat;
+  $("arena").hidden=!flat;
+  document.querySelectorAll("[data-view]").forEach(b=>{
+    b.setAttribute("aria-pressed",b.dataset.view===mode);
+    b.disabled=!table && b.dataset.view!=="flat";
+  });
+  $("cameraHint").textContent=!table ? "3D needs WebGL. Top view is ready." : flat ?
+    "Drag the robot or tap the track to place it." : mode==="follow" ?
+    "Drag to orbit around the robot. Use 3D table to move it." :
+    "Drag the table to look around. Drag the robot or tap the mat to place it.";
+  if(flat) draw();
+  else {table.mode(mode==="follow");drawChart();}
+}
+
 function draw() {
+  if(table && !$("stage").hidden) {
+    table.render();
+    drawChart();
+    return;
+  }
   let {c: c, w: w, h: h} = canvas("arena"), scale = Math.min((w - 35) / 760, (h - 35) / 510), mx = w / 2, my = h / 2;
   c.fillStyle = "#fff";
   c.fillRect(0, 0, w, h);
@@ -460,7 +483,16 @@ function frame(now) {
 }
 
 makePath();
-
 reset();
+try {
+  table=createTable($("world"));
+  selectView("table");
+} catch(error) {
+  console.warn("Using top view",error);
+  table=null;
+  selectView("flat");
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>selectView(b.dataset.view));
+$("world").addEventListener("webglcontextlost",()=>{table=null;selectView("flat");});
 
 requestAnimationFrame(frame);

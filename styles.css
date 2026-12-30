@@ -507,3 +507,18 @@ input[type=range] {min-height:24px}
   h1 {font-size:22px}
   .eyebrow {font-size:10px}
 }
+#stage {position:relative;border-radius:13px;overflow:hidden;background:#30474b}
+#world {width:100%;height:clamp(330px,43vw,65vh);display:block;touch-action:none;cursor:grab}
+#world:active {cursor:grabbing}
+#arena[hidden] {display:none}
+.views,.zoom {display:flex;gap:4px}
+.views {margin-bottom:10px}
+.views button {background:#edf3ef;border:none;font-weight:600}
+.views button[aria-pressed=true] {background:#173e35;color:white}
+.zoom {position:absolute;right:10px;bottom:10px}
+.zoom button {background:#fffefaed;min-height:34px;padding:6px 12px;font-weight:650}
+@media(max-width:720px){
+ #world {height:clamp(245px,75vw,410px)}
+ .views button {font-size:13px;flex:1;padding:5px}
+ .zoom button {font-size:12px;padding:4px 10px}
+}

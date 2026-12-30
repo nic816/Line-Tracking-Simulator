@@ -4,6 +4,12 @@
 
 Open index.html directly or use F5 in VS Code with Edge or Chrome. No build or backend is required.
 
+## Camera controls
+
+Use **3D table** to orbit by dragging the mat, tap to place the robot or drag it directly. **Follow robot** keeps the robot centred as you orbit and zoom. **Top view** shows the original flat diagram and runs automatically if WebGL is unavailable. Switching cameras preserves the current run.
+
+The 3D model is an original approximation of the base, using the same controller and wheel speeds as the top view. The floor grid, light and shadows are visual only. The additional sensor arrays are virtual. The renderer in table.js uses a local copy of Three.js r160 (MIT licence in vendor/LICENSE).
+
 ## Teach a short lesson
 
 Choose each lesson and press Start. All three use the oval, two sensors, an 8 mm starting offset and 32% drive speed.
