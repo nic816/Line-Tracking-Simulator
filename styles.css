@@ -522,3 +522,17 @@ input[type=range] {min-height:24px}
  .views button {font-size:13px;flex:1;padding:5px}
  .zoom button {font-size:12px;padding:4px 10px}
 }
+
+.guideRow {display:flex;align-items:center;gap:12px;margin-top:12px}
+.guideRow p {margin:0;flex:1}
+.guideRow button {flex-shrink:0}
+.notice {border-left:4px solid #29865c;background:#e8f1ec;padding:16px 20px;margin:20px 0;line-height:1.5}
+.notice p {margin:5px 0;font-size:15px}
+footer.foot {font-size:13px;color:#465d50}
+.teacher pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:720px){
+  .guideRow {flex-wrap:wrap;gap:8px}
+  .guideRow p {flex-basis:100%}
+  .guideRow button {flex:1}
+  .notice {padding:12px}
+}

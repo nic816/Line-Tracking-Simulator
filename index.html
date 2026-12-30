@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142a29">
 <title>Line Tracking Simulator | SPIKE Prime Kp &amp; Kd</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=guide1">
 </head>
 <body>
 <header>
@@ -16,12 +16,14 @@
 </header>
 <main>
 <section class="lessonbox" aria-label="Guided experiment">
-<div class="steps"><strong>Try a lesson</strong>
+<div class="steps"><strong>Learn in 3 steps</strong>
 <button data-lesson="none">1 · Go straight</button>
 <button data-lesson="oscillate">2 · Steer with Kp</button>
 <button data-lesson="tuned">3 · Add Kd</button>
 </div>
-<p id="prompt" aria-live="polite">Press Start to explore, or choose lesson 1. Can the robot stay on the black line all by itself?</p>
+<div class="guideRow"><p id="prompt" aria-live="polite"></p>
+<button class="primary" id="guideNext">Start guide →</button>
+<button id="practice" hidden>Free practice</button></div>
 </section>
 <div class="layout">
 <section class="card">
@@ -112,7 +114,7 @@
 <button data-preset="oscillate">High Kp, no Kd</button>
 <button data-preset="tuned">Add damping</button>
 <button data-preset="none">No controller</button>
-</div><p class="hint wide">Click to place the robot. Drag to move it. Press Start to run.</p>
+</div><p class="hint wide">Changing a setting or moving the robot switches you to free practice. Pick a lesson to return.</p>
 <div class="divider">
 </div>
 <details><summary>How does the maths work?</summary><div class="formula">Error = left sensor − right sensor
@@ -125,24 +127,38 @@ Correction = Proportional + Derivative</div><p class="hint">Every 20 ms the robo
 </div>
 <div class="bottom">
 <section class="card">
-<div class="toolbar"><h2 style="margin:0">Watch the error</h2><span class="hint">Last 8 seconds · zero is balanced</span>
+<div class="toolbar"><h2 style="margin:0">Watch the error</h2><span class="hint">Last 8 seconds · zero means equal readings</span>
 </div>
 <canvas id="chart" aria-label="Graph of left minus right sensor reflection over time">
 </canvas>
 <p class="hint">Above zero means the right side sees darker ground. Below zero means the left side does. A flat zero can also mean both sides see white.</p>
 </section>
 </div>
+<details class="card teacher"><summary>From the track to code · Try one turn</summary>
+<p>Imagine the left sensor reads 50 and the right reads 40. The right side is darker. The error is 50 − 40 = 10. Last time it was 8, so it grew by 2.</p>
+<pre class="formula"># One step with Kp = 4 and Kd = 11
+error = left_reflection - right_reflection
+P = Kp * error
+D = Kd * (error - previous_error)
+correction = P + D
+previous_error = error</pre>
+<p>Here P is 40 and D is 22. Together they tell the robot to turn right at 62°/s. What happens if you set Kd to 0?</p>
+<p class="hint">This is the steering calculation. A robot program also needs sensor and motor setup, a loop and a drive command. Set the first previous error to the first reading’s left minus right.</p></details>
 <details class="card teacher"><summary>Teacher guide · Compare three runs</summary>
-<p>Ask for a prediction before each run. Each lesson resets to the same oval, two sensors, 8 mm offset and 32% drive speed. Press Start after choosing a lesson.</p>
-<ol><li><strong>No controller.</strong> Where will the robot leave the line? Pause when both sensors see white. Why is the error zero?</li>
+<p>Ask for a prediction before each run. Each lesson resets to the same oval, two sensors, 8 mm offset and 32% drive speed. Choose a lesson and press Start. Each run pauses for discussion. Press Resume to continue in free practice.</p>
+<ol><li><strong>No controller.</strong> Where will the robot leave the line? Look at both white readings when the robot pauses. Why is the error zero?</li>
 <li><strong>Kp = 4, Kd = 0.</strong> Trace the zigzag with a finger. Which wheel speeds up when the robot turns right?</li>
 <li><strong>Kp = 4, Kd = 11.</strong> Compare the green trail and graph peaks. Did the swings shrink? What stayed the same?</li></ol>
-<p>Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
-</details><p class="foot">Teaching simulation · 100% speed = 500 mm/s · Reset restarts the run.</p><footer class="foot" style="border-top:1px solid #dce3db;padding-top:14px;line-height:1.7">Created by <strong>Nicholas</strong> with development assistance from <strong>ChatGPT (OpenAI)</strong>. AI assisted with the simulator’s design and code. For educational use. 3D Technic L base modelled by Nicholas from LauXiao’s building instructions. Top view shows the simplified SPIKE base.</footer>
+<p>A side switch counts when the error moves from above +5 to below −5 or the reverse. This ignores tiny changes near zero. Try 0.4× playback to slow down the view. Drive speed changes how far the robot moves between readings. Playback speed keeps the same readings for each simulated second.</p>
+</details>
+<section class="notice" aria-label="Simulation limits"><strong>Before you try a real robot</strong>
+<p>This classroom simulator does not control your robot. The coloured dots show where it reads the mat. Extra sensors are virtual. Real light, sensor spacing and wheel grip can change how your robot turns.</p>
+<p>Use these settings as examples. Check the readings on your own black line and white mat, start slowly and tune one setting at a time. Here, 100% drive speed means 500 mm/s.</p></section>
+<footer class="foot" style="border-top:1px solid #dce3db;padding-top:14px;line-height:1.7">Independent classroom project by <strong>Nicholas</strong>. ChatGPT assisted with design and code. This project is not affiliated with or endorsed by the LEGO Group. 3D Technic L base modelled by Nicholas from LauXiao’s building instructions. Top view shows the simplified SPIKE base.</footer>
 </main>
 <script src="./vendor/three.min.js"></script>
 <script src="./technic-l.js"></script>
 <script src="./table.js?v=technic1"></script>
-<script src="./simulator.js">
+<script src="./simulator.js?v=guide1">
 </script>
 </body></html>

@@ -100,6 +100,7 @@ function read() {
 }
 
 function reset() {
+  finished=false;
   sim.running = false;
   sim.time = 0;
   sim.x = 0;
@@ -154,6 +155,7 @@ function tick() {
 }
 
 function update() {
+  showGuide();
   const bothWhite = sim.left > 83 && sim.right > 83;
   const reading = bothWhite ? "Both sides see white" : Math.abs(sim.error)<.5 ?
     "Both sides read about the same" : sim.error>0 ? "Right side is darker" : "Left side is darker";
@@ -170,6 +172,7 @@ function update() {
   $("time").textContent = sim.time.toFixed(2) + " s";
   $("play").textContent = sim.running ? "Ⅱ Pause" : sim.history.length ? "▶ Resume" : "▶ Start";
   $("status").textContent = sim.lost > .3 ? "Line lost · reset or retune" : Math.abs(sim.p + sim.d) > 240 ? "Turn limit reached" : sim.running ? "Running" : sim.history.length ? "Paused" : "Ready · press Start";
+  if(finished)$("status").textContent="Lesson paused · "+(lesson===2?"Try it yourself":"Next lesson")+" above";
   $("status").style.color = sim.lost > .3 ? "#b55930" : "#37795a";
 }
 
@@ -331,6 +334,7 @@ function drawChart() {
 }
 
 $("play").onclick = () => {
+  if(finished)explore();
   sim.running = !sim.running;
   accum = 0;
   update();
@@ -435,28 +439,89 @@ $("arena").addEventListener("pointercancel", endDrag);
 
 $("arena").addEventListener("lostpointercapture", endDrag);
 
-const lessonText = {
-  none: "Kp and Kd are off. Press Start. What happens when the line curves away?",
-  oscillate: "Only Kp is on. Press Start. Count how often the green trail crosses the black line.",
-  tuned: "Now Kd is on too. Press Start. Are the swings smaller than in lesson 2?"
-};
+const lessons = [
+  {key:"none", seconds:1.8,
+    ask:"With steering off, will the robot turn when the line bends?",
+    watch:"Watch the bend. Can you see the robot drive straight past it?"},
+  {key:"oscillate", seconds:4,
+    ask:"Kp makes the robot turn towards the darker side. Will it turn too far?",
+    watch:"Watch the green trail zigzag. Which sensor sees darker ground each time?"},
+  {key:"tuned", seconds:4,
+    ask:"Keep Kp at 4 and add Kd. Will the robot wobble less?",
+    watch:"Kd responds when the error changes. Watch the green trail on the same bend."}
+];
+let lesson = -1, finished = false, kpSwings = null;
 
-function explore() {
-  document.querySelectorAll("[data-lesson]").forEach(b=>b.setAttribute("aria-pressed","false"));
-  $("prompt").textContent="Free practice · Change one setting at a time. What happens to the green trail?";
+function showGuide(){
+  const item=lessons[lesson];
+  const next=$("guideNext");
+  $("practice").hidden=!item;
+  next.hidden=!!item && !finished;
+  let text;
+  if(!item){
+    next.textContent="Start guide →";
+    text=sim.lost>.3 ? "Lost the line? Press Reset, try a lower drive speed, then press Start." :
+      sim.running ? "Free practice · Pause to compare the two sensor readings. A smaller number means darker ground." :
+      sim.history.length ? "Paused · Press Resume to keep going, or Reset to try again." :
+      "New here? Start the guide for three short experiments. For free practice, press Start below.";
+  } else if(!finished){
+    text=sim.running ? item.watch : sim.history.length ? "Paused · Press Resume to finish this experiment." :
+      item.ask+" Press Start. The robot will pause for you.";
+  } else {
+    next.textContent=lesson===2 ? "Try it yourself →" : "Next lesson →";
+    if(lesson===0){
+      text="Both sensors see white. Their readings match, so the error is zero even though the robot missed the bend. Let’s give it steering.";
+    } else {
+      // Count a swing only after the error passes the opposite 5-point threshold.
+      let side=0,swings=0;
+      for(const {e} of sim.history){
+        if(Math.abs(e)<=5)continue;
+        if(side && Math.sign(e)!==side)swings++;
+        side=Math.sign(e);
+      }
+      const result=swings+" side "+(swings===1?"switch":"switches")+" in 4 seconds";
+      if(lesson===1){
+        kpSwings=swings;
+        text="Kp alone: "+result+". The darker reading kept switching sides as the robot steered too far. Can Kd calm the zigzag?";
+      } else {
+        text="With Kd: "+result+". "+(kpSwings===null?"Try lesson 2 to compare.":
+          "With Kp alone you saw "+kpSwings+". Kd helped the robot settle sooner.")+" Now try changing only Kd.";
+      }
+    }
+  }
+  if($("prompt").textContent!==text)$("prompt").textContent=text;
 }
-document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{
+
+function explore(){
+  lesson=-1;
+  finished=false;
+  document.querySelectorAll("[data-lesson]").forEach(b=>b.setAttribute("aria-pressed","false"));
+  showGuide();
+}
+function chooseLesson(index){
+  explore();
+  const key=lessons[index].key;
+  if(index===0)kpSwings=null;
   $("track").value="oval";
   $("speed").value=32;
   $("offset").value=8;
   $("sensorcount").value=2;
   $("sensorcount").onchange();
   makePath();
-  const key=b.dataset.lesson;
   document.querySelector('[data-preset="'+key+'"]').click();
-  b.setAttribute("aria-pressed","true");
-  $("prompt").textContent=lessonText[key];
-});
+  lesson=index;
+  document.querySelector('[data-lesson="'+key+'"]').setAttribute("aria-pressed","true");
+  showGuide();
+}
+document.querySelectorAll("[data-lesson]").forEach((b,i)=>b.onclick=()=>chooseLesson(i));
+$("practice").onclick=()=>{explore();update();};
+$("guideNext").onclick=()=>{
+  if(lesson===2){
+    explore();
+    reset();
+    $("kd").focus();
+  }else chooseLesson(lesson+1);
+};
 document.querySelectorAll("[data-adjust]").forEach(b=>b.onclick=()=>{
   const field=$(b.dataset.adjust);
   const step=field.id === "kp" ? .25 : 1;
@@ -475,6 +540,10 @@ function frame(now) {
     while (accum >= DT && sim.running) {
       tick();
       accum -= DT;
+      if(lesson>=0 && sim.time+1e-8>=lessons[lesson].seconds){
+        sim.running=false;
+        finished=true;
+      }
     }
     update();
     draw();
