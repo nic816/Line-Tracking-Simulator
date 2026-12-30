@@ -8,7 +8,7 @@ Open index.html directly or use F5 in VS Code with Edge or Chrome. No build or b
 
 Use **3D table** to orbit by dragging the mat, tap to place the robot or drag it directly. **Follow robot** keeps the robot centred as you orbit and zoom. **Top view** shows the original flat diagram and runs automatically if WebGL is unavailable. Switching cameras preserves the current run.
 
-The 3D model is an original approximation of the base, using the same controller and wheel speeds as the top view. The floor grid, light and shadows are visual only. The additional sensor arrays are virtual. The renderer in table.js uses a local copy of Three.js r160 (MIT licence in vendor/LICENSE).
+The 3D view uses Nicholas’s Technic L competition base, converted from the Studio OBJ and MTL into technic-l.js. The geometry is simplified, grouped by material and compressed for offline use. Each wheel turns independently. The model is scaled to the simulator’s 112 mm wheel spacing. Coloured markers indicate the simulated sensor points, which can differ from the physical housings. The top view and 3D view use the same controller and wheel speeds. The floor grid, light and shadows are visual only. The additional sensor arrays are virtual. The renderer in table.js uses a local copy of Three.js r160 (MIT licence in vendor/LICENSE).
 
 ## Teach a short lesson
 

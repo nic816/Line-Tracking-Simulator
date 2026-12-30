@@ -24,7 +24,7 @@ function createTable(el) {
   const rim = new T.DirectionalLight(0xd8faff,1);
   rim.position.set(-280,200,390);
   scene.add(rim);
-  const ink=0x20272e, tyre=0x14181d, aqua=0x00b6d6, yellow=0xffbc00, white=0xf5f6f7;
+  const ink=0x20272e;
 
   function mesh(parent,geo,col,x,y,z) {
     if(!materials.has(col)) materials.set(col,typeof col==="number"?
@@ -109,88 +109,63 @@ function createTable(el) {
   shade.c.fillStyle=grad;shade.c.fillRect(0,0,128,128);
   const shadow=new T.MeshBasicMaterial({map:shade.map,transparent:true,depthWrite:false});
   plane(bot,shadow,-6,.65,4,133,195);
-  box(bot,ink,0,16,0,46,7,106,3);
-  box(bot,yellow,-4,32,0,40,27,68,4);
-  box(bot,white,-4,47,0,40,5,68,4);
-  box(bot,0xc5cdd2,-4,50,0,23,1,24,2);
-  const led=new T.MeshBasicMaterial({color:0x26dfae});
-  for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++)
-    box(bot,i===1-Math.abs(j)||(!j&&i<1)?led:0x97a6aa,-4+4*i,50.8,4*j,3,.65,3,.5);
-  disc(bot,yellow,-4,50,21,5.5,1.8);
-  disc(bot,white,-4,51,21,3.6,1);
-  disc(bot,ink,-4,50,-21,3.7,1.8);
-  const wheels=[];
-  for(const side of [-1,1]) {
-    const z=side*56;
-    box(bot,aqua,-7,29,side*41,34,26,14,2);
-    box(bot,white,7,29,side*41,14,25,15,2);
-    plane(bot,shadow,0,.8,z,73,32);
-    const wheel=new T.Group();
-    wheel.position.set(0,30,z); bot.add(wheel); wheels.push(wheel);
-    disc(wheel,tyre,0,0,0,29.7,15,true);
-    for(let i=0;i<36;i++) {
-      const a=i*Math.PI/18;
-      box(wheel,0x24292d,29.5*Math.cos(a),29.5*Math.sin(a),0,1,3.8,14).rotation.z=a;
-    }
-    const face=side*7.7;
-    disc(wheel,0x879299,0,0,face,23,1,true);
-    disc(wheel,ink,0,0,face*1.08,21,1,true);
-    for(let i=0;i<12;i++){
-      const a=i*Math.PI/6;
-      box(wheel,0xbfc7ca,13*Math.cos(a),13*Math.sin(a),face*1.2,18,2,2).rotation.z=a+.12;
-    }
-    disc(wheel,0xadb7bd,0,0,face*1.27,7,3,true);
-    disc(wheel,ink,0,0,face*1.52,3,1,true);
-    box(bot,ink,-9,12,z*.75,62,6,6,2);
-    for(const x of [-37,37]) {
-      box(bot,ink,x*.83,12,side*36,19,6,5,2);
-      box(bot,ink,x,9,side*36,6,8,5,2);
-      disc(bot,ink,x,6,side*42,6,7,true);
-      disc(bot,0x78818a,x,6,side*42,2.8,8,true);
-    }
-    for(let row=0;row<3;row++){
-      const port=disc(bot,0xa16c00,16.7,25+row*7,side*25,2.7,1);
-      port.rotation.z=Math.PI/2;
-      disc(bot,ink,17.3,25+row*7,side*25,1.85,.6).rotation.z=Math.PI/2;
-    }
-    for(const x of [-15,-2,11]) box(bot,ink,x,43,34*side,8,4,2);
+  // Scale from the OBJ's 211-unit half axle to the simulator's 56 mm.
+  // The sensor mount then sits 32 mm ahead, preserving the classroom tuning.
+  const scale=56/(211*.4), radius=31.2*scale;
+  const chassis=new T.Group();
+  chassis.scale.setScalar(scale);
+  bot.add(chassis);
+  const wheels=[new T.Group(),new T.Group()];
+  for(const wheel of wheels){
+    wheel.position.y=31.2;
+    chassis.add(wheel);
   }
-  for(const x of [-21,13]) {
-    box(bot,ink,x,52,0,6,5,89,2.9);
-    for(let j=-7;j<=7;j++) {
-      disc(bot,0x48525c,x,54.65,j*5.9,2.25,.55);
-      disc(bot,Math.abs(j)===6?0x0078d8:0x0b1014,x,55,j*5.9,1.65,.28);
-    }
+  const parents={body:chassis,left:wheels[0],right:wheels[1]};
+  async function loadBase(){
+    await Promise.all(technicParts.map(async part=>{
+      const compressed=Uint8Array.from(atob(part.data),ch=>ch.charCodeAt(0));
+      const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const data=await new Response(stream).arrayBuffer();
+      const positions=Float32Array.from(new Int16Array(data,0,part.n*3),v=>v/200);
+      const indices=new Uint16Array(data,part.n*6);
+      const geo=new T.BufferGeometry();
+      geo.setAttribute("position",new T.BufferAttribute(positions,3));
+      geo.setIndex(new T.BufferAttribute(indices,1));
+      const material=new T.MeshStandardMaterial({
+        color:new T.Color(...part.rgb).multiplyScalar(part.rgb[0]>.9 ? .66 : 1),
+        transparent:part.m==="47",opacity:part.m==="47" ? .3 : 1,
+        roughness:part.m==="256" ? .94 : .48,
+        flatShading:true,side:T.DoubleSide
+      });
+      mesh(parents[part.group],geo,material,0,0,0);
+    }));
+    el.dataset.model="technic-l";
+    if(!el.parentElement.hidden)render();
   }
-  for(let z=-1;z<=1;z++) {
-    box(bot,0x879399,16.6,45,z*12,1.6,6,10);
-    box(bot,ink,17.6,45,z*12,1,4,8);
-  }
-  box(bot,ink,23,19,0,6,7,94,2);
-  const bank=new T.Group(); bot.add(bank);
+  loadBase().catch(error=>{
+    console.warn("Technic L model unavailable",error);
+    table=null;
+    selectView("flat");
+    $("cameraHint").textContent="The 3D model could not load. Top view is ready.";
+  });
+  for(const z of [-56,56])plane(bot,shadow,0,.65,z,55,24);
+  const bank=new T.Group();
+  bot.add(bank);
   let count=0;
-  function mount() {
+  function mount(){
     const offsets=sensorOffsets();
     if(count===offsets.length)return;
     count=offsets.length;
     bank.traverse(o=>o.geometry?.dispose());
     bank.clear();
-    box(bank,ink,24,14,0,6,5,Math.max(50,count*15),2);
+    // Mark the simulated reading locations independently of the fixed housings.
+    if(count>2)box(bank,ink,32,14,0,8,2,Math.max(36,count*15),1);
     offsets.forEach((off,i)=>{
-      const z=-off,side=Math.sign(z),color=i<count/2?0x198ca9:0xf47620;
-      const width=count===2?17:12;
-      box(bank,white,32,14,z,18,16,width,2);
-      box(bank,aqua,32,23,z,18,4,width,2);
-      box(bank,color,38,25,z,6,2,width,1);
-      for(const y of [10,17]){
-        disc(bank,0x9faeb4,41.7,y,z,2.7,1).rotation.z=Math.PI/2;
-        disc(bank,ink,42.3,y,z,1.8,.6).rotation.z=Math.PI/2;
-      }
-      disc(bank,ink,32,5,z,5,3);
-      disc(bank,color,32,2,z,4,.8);
-      if(count===2){
-        const curve=new T.CatmullRomCurve3([[32,25,z],[34,34,z],[30,43,side*25],[21,46,side*35],[12,43,side*35]].map(p=>new T.Vector3(...p)));
-        mesh(bank,new T.TubeGeometry(curve,20,1.35,8,false),ink,0,0,0);
+      const color=i<count/2?0x198ca9:0xf47620;
+      disc(bank,color,32,1,-off,4,1);
+      if(count>2){
+        const marker=disc(bank,color,32,16,-off,3.6,1.5);
+        marker.castShadow=false;
       }
     });
   }
@@ -219,8 +194,8 @@ function createTable(el) {
     }
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
-    const dist=(follow?330:Math.max(1210,1810/camera.aspect))/zoom;
-    const target=follow?new T.Vector3(sim.x,20,sim.y):new T.Vector3(0,0,0);
+    const dist=(follow?265:Math.max(1210,1810/camera.aspect))/zoom;
+    const target=follow?new T.Vector3(sim.x,17,sim.y):new T.Vector3(0,0,0);
     camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist).add(target);
     camera.lookAt(target);
     renderer.render(scene,camera);
@@ -265,6 +240,6 @@ function createTable(el) {
   $("near").onclick=()=>magnify(1.2);
   $("far").onclick=()=>magnify(1/1.2);
   $("home").onclick=()=>{yaw=follow ? .95:.25;pitch=follow ? .52:.96;zoom=1;render();};
-  return {render, advance(){spin[0]+=sim.vl*DT/30;spin[1]+=sim.vr*DT/30;},
+  return {render, advance(){spin[0]+=sim.vl*DT/radius;spin[1]+=sim.vr*DT/radius;},
     mode(close){follow=close;$("home").onclick();}};
 }
